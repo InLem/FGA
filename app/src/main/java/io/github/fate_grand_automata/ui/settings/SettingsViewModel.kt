@@ -24,8 +24,7 @@ class SettingsViewModel @Inject constructor(
     val storageProvider: StorageProvider,
     val prefsCore: PrefsCore,
     private val webhookNotifier: WebhookNotifier,
-) :
-    ViewModel() {
+) : ViewModel() {
     val storageSummary: MutableState<String?> = mutableStateOf(null)
     val extractSummary: MutableState<String> = mutableStateOf("")
     val webhookTesting = mutableStateOf(false)
