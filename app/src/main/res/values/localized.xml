@@ -673,4 +673,13 @@ If your FGO version isn't recognized or runs inside an app cloner, select your s
     <string name="ce_name_sword_saints_of_wandering">Sword Saints of Wandering</string>
     <string name="ce_name_the_chaldean">The Chaldean</string>
     <string name="ce_name_wings_of_manuscript">Manuscript\'s Wings</string>
+    <string name="p_webhook">Webhook</string>
+    <string name="p_webhook_enabled">Enable task notifications</string>
+    <string name="p_webhook_enabled_summary">Send a notification when a task ends or an error prevents it from continuing. Manual stops are ignored.</string>
+    <string name="p_webhook_url">Webhook URL</string>
+    <string name="p_webhook_url_not_set">Tap to enter your MacroDroid webhook URL</string>
+    <string name="p_webhook_test">Send test notification</string>
+    <string name="p_webhook_testing">Sending…</string>
+    <string name="p_webhook_test_success">Webhook test succeeded</string>
+    <string name="p_webhook_test_failed">Webhook test failed. Check the URL and network connection.</string>
 </resources>
