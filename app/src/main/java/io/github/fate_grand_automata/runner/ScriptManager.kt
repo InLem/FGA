@@ -175,7 +175,6 @@ class ScriptManager @Inject constructor(
                     is AutoGiftBox.ExitException,
                     is AutoFriendGacha.ExitException,
                     is AutoBattle.ExitException,
-                    is AutoServantLevel.ExitException,
                     is AutoSkillUpgrade.ExitException,
                     is AutoCEBomb.ExitException -> "task_ended"
                     else -> "error"
