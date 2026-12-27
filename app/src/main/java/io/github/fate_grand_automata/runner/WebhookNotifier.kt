@@ -1,6 +1,7 @@
 package io.github.fate_grand_automata.runner
 
 import android.net.Uri
+import android.os.Build
 import io.github.fate_grand_automata.prefs.core.PrefsCore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -18,6 +19,16 @@ import javax.inject.Singleton
  */
 @Singleton
 class WebhookNotifier @Inject constructor(private val prefsCore: PrefsCore) {
+    private fun detectedDeviceName(): String {
+        val manufacturer = Build.MANUFACTURER.trim().replaceFirstChar { it.uppercase() }
+        val model = Build.MODEL.trim()
+        return when {
+            model.isBlank() -> manufacturer.ifBlank { "Android device" }
+            manufacturer.isBlank() || model.startsWith(manufacturer, ignoreCase = true) -> model
+            else -> "$manufacturer $model"
+        }
+    }
+
     suspend fun send(message: String): Boolean = withContext(Dispatchers.IO) {
         val configuredUrl = prefsCore.webhookUrl.get().trim()
         if (configuredUrl.isBlank()) return@withContext false
@@ -27,7 +38,7 @@ class WebhookNotifier @Inject constructor(private val prefsCore: PrefsCore) {
                 require(it.scheme == "https")
                 require(!it.host.isNullOrBlank())
             }.buildUpon()
-                .appendQueryParameter("vol1", prefsCore.webhookDeviceName.get().trim())
+                .appendQueryParameter("vol1", prefsCore.webhookDeviceName.get().trim().ifBlank { detectedDeviceName() })
                 .appendQueryParameter("vol2", message.take(700))
                 .build()
         }.getOrElse {
