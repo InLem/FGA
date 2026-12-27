@@ -49,6 +49,7 @@ class PrefsCore @Inject constructor(maker: PrefMaker, @param:ApplicationContext 
 
     val webhookEnabled = maker.bool("webhook_enabled")
     val webhookUrl = maker.string("webhook_url")
+    val webhookDeviceName = maker.string("webhook_device_name", "Realme 6")
 
     val hideSQInAPResources = maker.bool("hide_sq_in_ap_resources", true)
 
