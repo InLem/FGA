@@ -1,14 +1,13 @@
 package io.github.fate_grand_automata.ui.settings
 
+import android.os.Build
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
-import android.os.Build
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -23,14 +22,12 @@ import io.github.fate_grand_automata.ui.prefs.remember
 
 fun SettingsEntries.webhookGroup(vm: SettingsViewModel) {
     val prefs = vm.prefsCore
-    val detectedDeviceName = remember {
-        val manufacturer = Build.MANUFACTURER.trim().replaceFirstChar { it.uppercase() }
-        val model = Build.MODEL.trim()
-        when {
-            model.isBlank() -> manufacturer.ifBlank { "Android device" }
-            manufacturer.isBlank() || model.startsWith(manufacturer, ignoreCase = true) -> model
-            else -> "$manufacturer $model"
-        }
+    val manufacturer = Build.MANUFACTURER.trim().replaceFirstChar { it.uppercase() }
+    val model = Build.MODEL.trim()
+    val detectedDeviceName = when {
+        model.isBlank() -> manufacturer.ifBlank { "Android device" }
+        manufacturer.isBlank() || model.startsWith(manufacturer, ignoreCase = true) -> model
+        else -> "$manufacturer $model"
     }
 
     item {
