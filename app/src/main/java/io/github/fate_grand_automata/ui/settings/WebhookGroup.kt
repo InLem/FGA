@@ -1,0 +1,102 @@
+package io.github.fate_grand_automata.ui.settings
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import io.github.fate_grand_automata.R
+import io.github.fate_grand_automata.ui.prefs.Preference
+import io.github.fate_grand_automata.ui.prefs.SwitchPreference
+import io.github.fate_grand_automata.ui.prefs.remember
+
+fun SettingsEntries.webhookGroup(vm: SettingsViewModel) {
+    val prefs = vm.prefsCore
+
+    item {
+        prefs.webhookEnabled.SwitchPreference(
+            title = stringResource(R.string.p_webhook_enabled),
+            summary = stringResource(R.string.p_webhook_enabled_summary),
+        )
+    }
+
+    item {
+        var showDialog by remember { mutableStateOf(false) }
+        var url by prefs.webhookUrl.remember()
+        var editedUrl by remember(url) { mutableStateOf(url) }
+
+        Preference(
+            title = stringResource(R.string.p_webhook_url),
+            summary = if (url.isBlank()) {
+                stringResource(R.string.p_webhook_url_not_set)
+            } else {
+                url
+            },
+            enabled = true,
+            onClick = {
+                editedUrl = url
+                showDialog = true
+            },
+        )
+
+        if (showDialog) {
+            AlertDialog(
+                onDismissRequest = { showDialog = false },
+                title = { Text(stringResource(R.string.p_webhook_url)) },
+                text = {
+                    OutlinedTextField(
+                        value = editedUrl,
+                        onValueChange = { editedUrl = it },
+                        singleLine = true,
+                        placeholder = { Text("https://trigger.macrodroid.com/...") },
+                    )
+                },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            url = editedUrl.trim()
+                            showDialog = false
+                        },
+                    ) {
+                        Text(stringResource(R.string.save))
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showDialog = false }) {
+                        Text(stringResource(R.string.navigate_back))
+                    }
+                },
+            )
+        }
+    }
+
+    item {
+        val testing by vm.webhookTesting
+        val testResult by vm.webhookTestResult
+        Column(modifier = Modifier.padding(12.dp)) {
+            Button(
+                onClick = vm::testWebhook,
+                enabled = !testing,
+            ) {
+                Text(stringResource(if (testing) R.string.p_webhook_testing else R.string.p_webhook_test))
+            }
+            if (testResult != null) {
+                Text(
+                    stringResource(
+                        if (testResult) R.string.p_webhook_test_success else R.string.p_webhook_test_failed,
+                    ),
+                )
+            }
+        }
+    }
+}
