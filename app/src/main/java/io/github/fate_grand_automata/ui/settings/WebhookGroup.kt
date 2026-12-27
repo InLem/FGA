@@ -2,6 +2,7 @@ package io.github.fate_grand_automata.ui.settings
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import android.os.Build
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedTextField
@@ -22,6 +23,15 @@ import io.github.fate_grand_automata.ui.prefs.remember
 
 fun SettingsEntries.webhookGroup(vm: SettingsViewModel) {
     val prefs = vm.prefsCore
+    val detectedDeviceName = remember {
+        val manufacturer = Build.MANUFACTURER.trim().replaceFirstChar { it.uppercase() }
+        val model = Build.MODEL.trim()
+        when {
+            model.isBlank() -> manufacturer.ifBlank { "Android device" }
+            manufacturer.isBlank() || model.startsWith(manufacturer, ignoreCase = true) -> model
+            else -> "$manufacturer $model"
+        }
+    }
 
     item {
         prefs.webhookEnabled.SwitchPreference(
@@ -87,7 +97,7 @@ fun SettingsEntries.webhookGroup(vm: SettingsViewModel) {
 
         Preference(
             title = stringResource(R.string.p_webhook_device_name),
-            summary = deviceName.ifBlank { stringResource(R.string.p_webhook_device_name_hint) },
+            summary = deviceName.ifBlank { stringResource(R.string.p_webhook_device_name_auto, detectedDeviceName) },
             enabled = true,
             onClick = {
                 editedName = deviceName
@@ -104,7 +114,7 @@ fun SettingsEntries.webhookGroup(vm: SettingsViewModel) {
                         value = editedName,
                         onValueChange = { editedName = it },
                         singleLine = true,
-                        placeholder = { Text("Realme 6") },
+                        placeholder = { Text(detectedDeviceName) },
                     )
                 },
                 confirmButton = {
