@@ -166,20 +166,19 @@ class ScriptManager @Inject constructor(
     private fun onScriptExit(e: Exception) = scope.launch {
         if (prefsCore.webhookEnabled.get() && shouldSendWebhook(e)) {
             launch {
-                val event = if (
-                    e is KnownException ||
-                    e !is SupportImageMaker.ExitException &&
-                    e !is AutoLottery.ExitException &&
-                    e !is AutoGiftBox.ExitException &&
-                    e !is AutoFriendGacha.ExitException &&
-                    e !is AutoBattle.ExitException &&
-                    e !is AutoServantLevel.ExitException &&
-                    e !is AutoSkillUpgrade.ExitException &&
-                    e !is AutoCEBomb.ExitException
-                ) {
-                    "error"
-                } else {
-                    "task_ended"
+                val event = when (e) {
+                    is KnownException -> "error"
+                    is AutoServantLevel.ExitException ->
+                        if (e.reason is AutoServantLevel.ExitReason.Unexpected) "error" else "task_ended"
+                    is SupportImageMaker.ExitException,
+                    is AutoLottery.ExitException,
+                    is AutoGiftBox.ExitException,
+                    is AutoFriendGacha.ExitException,
+                    is AutoBattle.ExitException,
+                    is AutoServantLevel.ExitException,
+                    is AutoSkillUpgrade.ExitException,
+                    is AutoCEBomb.ExitException -> "task_ended"
+                    else -> "error"
                 }
                 val task = prefsCore.scriptMode.get().name
                 val reason = e.message?.takeIf(String::isNotBlank) ?: e::class.simpleName.orEmpty()
