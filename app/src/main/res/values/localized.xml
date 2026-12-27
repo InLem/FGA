@@ -682,4 +682,6 @@ If your FGO version isn't recognized or runs inside an app cloner, select your s
     <string name="p_webhook_testing">Sending…</string>
     <string name="p_webhook_test_success">Webhook test succeeded</string>
     <string name="p_webhook_test_failed">Webhook test failed. Check the URL and network connection.</string>
+    <string name="p_webhook_device_name">Device name (vol1)</string>
+    <string name="p_webhook_device_name_hint">Name shown in MacroDroid notifications</string>
 </resources>
