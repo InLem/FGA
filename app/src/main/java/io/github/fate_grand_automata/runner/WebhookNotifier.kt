@@ -18,7 +18,7 @@ import javax.inject.Singleton
  */
 @Singleton
 class WebhookNotifier @Inject constructor(private val prefsCore: PrefsCore) {
-    suspend fun send(event: String, task: String, reason: String): Boolean = withContext(Dispatchers.IO) {
+    suspend fun send(message: String): Boolean = withContext(Dispatchers.IO) {
         val configuredUrl = prefsCore.webhookUrl.get().trim()
         if (configuredUrl.isBlank()) return@withContext false
 
@@ -27,11 +27,8 @@ class WebhookNotifier @Inject constructor(private val prefsCore: PrefsCore) {
                 require(it.scheme == "https")
                 require(!it.host.isNullOrBlank())
             }.buildUpon()
-                .appendQueryParameter("event", event)
-                .appendQueryParameter("task", task)
-                .appendQueryParameter("reason", reason.take(500))
-                .appendQueryParameter("timestamp", System.currentTimeMillis().toString())
-                .appendQueryParameter("message", "$task: $event - $reason".take(700))
+                .appendQueryParameter("vol1", prefsCore.webhookDeviceName.get().trim())
+                .appendQueryParameter("vol2", message.take(700))
                 .build()
         }.getOrElse {
             Timber.w(it, "Webhook URL is invalid")
