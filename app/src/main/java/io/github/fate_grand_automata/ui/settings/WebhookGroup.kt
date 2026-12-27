@@ -81,6 +81,52 @@ fun SettingsEntries.webhookGroup(vm: SettingsViewModel) {
     }
 
     item {
+        var showDialog by remember { mutableStateOf(false) }
+        var deviceName by prefs.webhookDeviceName.remember()
+        var editedName by remember(deviceName) { mutableStateOf(deviceName) }
+
+        Preference(
+            title = stringResource(R.string.p_webhook_device_name),
+            summary = deviceName.ifBlank { stringResource(R.string.p_webhook_device_name_hint) },
+            enabled = true,
+            onClick = {
+                editedName = deviceName
+                showDialog = true
+            },
+        )
+
+        if (showDialog) {
+            AlertDialog(
+                onDismissRequest = { showDialog = false },
+                title = { Text(stringResource(R.string.p_webhook_device_name)) },
+                text = {
+                    OutlinedTextField(
+                        value = editedName,
+                        onValueChange = { editedName = it },
+                        singleLine = true,
+                        placeholder = { Text("Realme 6") },
+                    )
+                },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            deviceName = editedName.trim()
+                            showDialog = false
+                        },
+                    ) {
+                        Text(stringResource(R.string.save))
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showDialog = false }) {
+                        Text(stringResource(R.string.navigate_back))
+                    }
+                },
+            )
+        }
+    }
+
+    item {
         val testing by vm.webhookTesting
         val testResult by vm.webhookTestResult
         Column(modifier = Modifier.padding(12.dp)) {
