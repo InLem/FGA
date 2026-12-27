@@ -69,6 +69,7 @@ class ScriptManager @Inject constructor(
     private val imageLoader: ImageLoader,
     private val preferences: IPreferences,
     private val prefsCore: PrefsCore,
+    private val webhookNotifier: WebhookNotifier,
     private val storageProvider: StorageProvider,
     private val messages: ScriptMessages,
     private val uiStateHolder: ScriptRunnerUIStateHolder,
@@ -163,6 +164,29 @@ class ScriptManager @Inject constructor(
         }
 
     private fun onScriptExit(e: Exception) = scope.launch {
+        if (prefsCore.webhookEnabled.get() && shouldSendWebhook(e)) {
+            launch {
+                val event = if (
+                    e is KnownException ||
+                    e !is SupportImageMaker.ExitException &&
+                    e !is AutoLottery.ExitException &&
+                    e !is AutoGiftBox.ExitException &&
+                    e !is AutoFriendGacha.ExitException &&
+                    e !is AutoBattle.ExitException &&
+                    e !is AutoServantLevel.ExitException &&
+                    e !is AutoSkillUpgrade.ExitException &&
+                    e !is AutoCEBomb.ExitException
+                ) {
+                    "error"
+                } else {
+                    "task_ended"
+                }
+                val task = prefsCore.scriptMode.get().name
+                val reason = e.message?.takeIf(String::isNotBlank) ?: e::class.simpleName.orEmpty()
+                webhookNotifier.send(event, task, reason)
+            }
+        }
+
         uiStateHolder.uiState = ScriptRunnerUIState.Idle
         uiStateHolder.isPlayButtonEnabled = false
         imageLoader.clearSupportCache()
@@ -331,6 +355,14 @@ class ScriptManager @Inject constructor(
         scriptState = ScriptState.Stopped
         delay(250.milliseconds)
         uiStateHolder.isPlayButtonEnabled = true
+    }
+
+    private fun shouldSendWebhook(e: Exception): Boolean = when (e) {
+        is ScriptAbortException -> false
+        is AutoBattle.ExitException -> e.reason !is AutoBattle.ExitReason.Abort
+        is AutoServantLevel.ExitException -> e.reason !is AutoServantLevel.ExitReason.Abort
+        is AutoSkillUpgrade.ExitException -> e.reason !is AutoSkillUpgrade.ExitReason.Abort
+        else -> true
     }
 
     private fun getEntryPoint(entryPoint: ScriptEntryPoint): EntryPoint = when (preferences.scriptMode) {
