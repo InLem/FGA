@@ -166,29 +166,62 @@ class ScriptManager @Inject constructor(
     private fun onScriptExit(e: Exception) = scope.launch {
         if (prefsCore.webhookEnabled.get() && shouldSendWebhook(e)) {
             launch {
-                val event = when (e) {
-                    is KnownException -> "error"
+                val task = prefsCore.scriptMode.get().name
+                val reason = e.message?.takeIf(String::isNotBlank) ?: e::class.simpleName.orEmpty()
+                val message = when (e) {
+                    is AutoBattle.ExitException -> when (e.reason) {
+                        AutoBattle.ExitReason.APRanOut ->
+                            "FGA AP 已耗盡。任務：$task。原因：$reason"
+
+                        AutoBattle.ExitReason.InventoryFull ->
+                            "FGA 道具／庫存已滿。任務：$task。原因：$reason"
+
+                        else -> if (e.reason is AutoBattle.ExitReason.Unexpected) {
+                            "FGA 任務發生未預期錯誤。任務：$task。原因：$reason"
+                        } else {
+                            "FGA 任務已正常結束。任務：$task。原因：$reason"
+                        }
+                    }
+
+                    is AutoFriendGacha.ExitException ->
+                        if (e.reason is AutoFriendGacha.ExitReason.InventoryFull) {
+                            "FGA 道具／庫存已滿。任務：$task。原因：$reason"
+                        } else {
+                            "FGA 任務已正常結束。任務：$task。原因：$reason"
+                        }
+
+                    is AutoLottery.ExitException ->
+                        if (e.reason == AutoLottery.ExitReason.PresentBoxFull) {
+                            "FGA 道具／庫存已滿。任務：$task。原因：$reason"
+                        } else {
+                            "FGA 任務已正常結束。任務：$task。原因：$reason"
+                        }
+
+                    is KnownException -> when (e.reason) {
+                        KnownException.Reason.NoScreenshotReceived,
+                        KnownException.Reason.ScreenCaptureStopped,
+                        KnownException.Reason.NoVirtualDisplay,
+                        -> "FGA 遊戲畫面辨識／擷取失敗。任務：$task。原因：$reason"
+
+                        else -> "FGA 發生未預期程式錯誤。任務：$task。原因：$reason"
+                    }
 
                     is AutoServantLevel.ExitException ->
-                        if (e.reason is AutoServantLevel.ExitReason.Unexpected) "error" else "task_ended"
+                        if (e.reason is AutoServantLevel.ExitReason.Unexpected) {
+                            "FGA 發生未預期程式錯誤。任務：$task。原因：$reason"
+                        } else {
+                            "FGA 任務已正常結束。任務：$task。原因：$reason"
+                        }
 
                     is SupportImageMaker.ExitException,
                     is AutoLottery.ExitException,
                     is AutoGiftBox.ExitException,
                     is AutoFriendGacha.ExitException,
-                    is AutoBattle.ExitException,
                     is AutoSkillUpgrade.ExitException,
                     is AutoCEBomb.ExitException,
-                    -> "task_ended"
+                    -> "FGA 任務已正常結束。任務：$task。原因：$reason"
 
-                    else -> "error"
-                }
-                val task = prefsCore.scriptMode.get().name
-                val reason = e.message?.takeIf(String::isNotBlank) ?: e::class.simpleName.orEmpty()
-                val message = if (event == "error") {
-                    "FGA 任務發生異常，已無法繼續。任務：$task。原因：$reason"
-                } else {
-                    "FGA 任務已結束。任務：$task。原因：$reason"
+                    else -> "FGA 發生未預期程式錯誤。任務：$task。原因：$reason"
                 }
                 webhookNotifier.send(message)
             }
@@ -491,7 +524,14 @@ class ScriptManager @Inject constructor(
             }
 
             // Shown after releasing the reservation, so Play works again while it's open
-            failure?.let { messageBox.show(it.title, it.message) }
+            failure?.let {
+                if (prefsCore.webhookEnabled.get()) {
+                    webhookNotifier.send(
+                        "FGA 任務無法啟動。任務：${prefsCore.scriptMode.get().name}。原因：${it.message}",
+                    )
+                }
+                messageBox.show(it.title, it.message)
+            }
         }
     }
 
@@ -549,6 +589,12 @@ class ScriptManager @Inject constructor(
             val msg = e.displayMessage(context)
 
             uiStateHolder.isPlayButtonEnabled = true
+
+            if (prefsCore.webhookEnabled.get()) {
+                webhookNotifier.send(
+                    "FGA 遊戲畫面辨識失敗，任務無法啟動。任務：${prefsCore.scriptMode.get().name}。原因：$msg",
+                )
+            }
 
             return StartFailure(context.getString(R.string.unexpected_error), msg)
         }
