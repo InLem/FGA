@@ -214,9 +214,7 @@ class ScriptManager @Inject constructor(
                         }
 
                     is SupportImageMaker.ExitException,
-                    is AutoLottery.ExitException,
                     is AutoGiftBox.ExitException,
-                    is AutoFriendGacha.ExitException,
                     is AutoSkillUpgrade.ExitException,
                     is AutoCEBomb.ExitException,
                     -> "FGA 任務已正常結束。任務：$task。原因：$reason"
@@ -526,16 +524,16 @@ class ScriptManager @Inject constructor(
             // Shown after releasing the reservation, so Play works again while it's open
             failure?.let {
                 if (prefsCore.webhookEnabled.get()) {
-                    webhookNotifier.send(
-                        "FGA 任務無法啟動。任務：${prefsCore.scriptMode.get().name}。原因：${it.message}",
-                    )
+                    val notification = it.webhookMessage
+                        ?: "FGA 任務無法啟動。任務：${prefsCore.scriptMode.get().name}。原因：${it.message}"
+                    webhookNotifier.send(notification)
                 }
                 messageBox.show(it.title, it.message)
             }
         }
     }
 
-    private class StartFailure(val title: String, val message: String)
+    private class StartFailure(val title: String, val message: String, val webhookMessage: String? = null)
 
     /**
      * Prepares a run, lets the user pick the script and starts it.
@@ -590,13 +588,11 @@ class ScriptManager @Inject constructor(
 
             uiStateHolder.isPlayButtonEnabled = true
 
-            if (prefsCore.webhookEnabled.get()) {
-                webhookNotifier.send(
-                    "FGA 遊戲畫面辨識失敗，任務無法啟動。任務：${prefsCore.scriptMode.get().name}。原因：$msg",
-                )
-            }
-
-            return StartFailure(context.getString(R.string.unexpected_error), msg)
+            return StartFailure(
+                context.getString(R.string.unexpected_error),
+                msg,
+                "FGA 遊戲畫面辨識失敗。任務：${prefsCore.scriptMode.get().name}。原因：$msg",
+            )
         }
 
         val skillUpgradeState = hiltEntryPoint.skillUpgradeState()
