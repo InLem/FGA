@@ -9,6 +9,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.fate_grand_automata.R
 import io.github.fate_grand_automata.prefs.core.PrefsCore
+import io.github.fate_grand_automata.runner.WebhookNotifier
 import io.github.fate_grand_automata.root.SuperUser
 import io.github.fate_grand_automata.util.StorageProvider
 import io.github.fate_grand_automata.util.SupportImageExtractor
@@ -19,10 +20,16 @@ import timber.log.Timber
 import javax.inject.Inject
 
 @HiltViewModel
-class SettingsViewModel @Inject constructor(val storageProvider: StorageProvider, val prefsCore: PrefsCore) :
+class SettingsViewModel @Inject constructor(
+    val storageProvider: StorageProvider,
+    val prefsCore: PrefsCore,
+    private val webhookNotifier: WebhookNotifier,
+) :
     ViewModel() {
     val storageSummary: MutableState<String?> = mutableStateOf(null)
     val extractSummary: MutableState<String> = mutableStateOf("")
+    val webhookTesting = mutableStateOf(false)
+    val webhookTestResult: MutableState<Boolean?> = mutableStateOf(null)
 
     init {
         storageSummary.value = storageProvider.rootDirName
@@ -72,6 +79,12 @@ class SettingsViewModel @Inject constructor(val storageProvider: StorageProvider
         true
     } catch (e: Exception) {
         false
+    }
+
+    fun testWebhook() = viewModelScope.launch {
+        webhookTesting.value = true
+        webhookTestResult.value = webhookNotifier.send("test", "FGA", "Webhook test")
+        webhookTesting.value = false
     }
 
     fun pickedDirectory(uri: Uri?) {
