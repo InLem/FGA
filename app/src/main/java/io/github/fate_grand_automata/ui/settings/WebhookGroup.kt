@@ -146,7 +146,7 @@ fun SettingsEntries.webhookGroup(vm: SettingsViewModel) {
             if (testResult != null) {
                 Text(
                     stringResource(
-                        if (testResult) R.string.p_webhook_test_success else R.string.p_webhook_test_failed,
+                        if (testResult == true) R.string.p_webhook_test_success else R.string.p_webhook_test_failed,
                     ),
                 )
             }
