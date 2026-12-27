@@ -168,8 +168,10 @@ class ScriptManager @Inject constructor(
             launch {
                 val event = when (e) {
                     is KnownException -> "error"
+
                     is AutoServantLevel.ExitException ->
                         if (e.reason is AutoServantLevel.ExitReason.Unexpected) "error" else "task_ended"
+
                     is SupportImageMaker.ExitException,
                     is AutoLottery.ExitException,
                     is AutoGiftBox.ExitException,
@@ -178,6 +180,7 @@ class ScriptManager @Inject constructor(
                     is AutoSkillUpgrade.ExitException,
                     is AutoCEBomb.ExitException,
                     -> "task_ended"
+
                     else -> "error"
                 }
                 val task = prefsCore.scriptMode.get().name
