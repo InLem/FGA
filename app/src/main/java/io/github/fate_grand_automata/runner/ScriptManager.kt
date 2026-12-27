@@ -176,7 +176,8 @@ class ScriptManager @Inject constructor(
                     is AutoFriendGacha.ExitException,
                     is AutoBattle.ExitException,
                     is AutoSkillUpgrade.ExitException,
-                    is AutoCEBomb.ExitException -> "task_ended"
+                    is AutoCEBomb.ExitException,
+                    -> "task_ended"
                     else -> "error"
                 }
                 val task = prefsCore.scriptMode.get().name
