@@ -82,7 +82,7 @@ class SettingsViewModel @Inject constructor(
 
     fun testWebhook() = viewModelScope.launch {
         webhookTesting.value = true
-        webhookTestResult.value = webhookNotifier.send("test", "FGA", "Webhook test")
+        webhookTestResult.value = webhookNotifier.send("FGA Webhook 測試通知。")
         webhookTesting.value = false
     }
 
