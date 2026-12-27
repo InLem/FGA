@@ -24,7 +24,7 @@ class WebhookNotifier @Inject constructor(private val prefsCore: PrefsCore) {
 
         val uri = runCatching {
             Uri.parse(configuredUrl).also {
-                require(it.scheme == "https" || it.scheme == "http")
+                require(it.scheme == "https")
                 require(!it.host.isNullOrBlank())
             }.buildUpon()
                 .appendQueryParameter("event", event)
