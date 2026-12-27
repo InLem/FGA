@@ -181,7 +181,12 @@ class ScriptManager @Inject constructor(
                 }
                 val task = prefsCore.scriptMode.get().name
                 val reason = e.message?.takeIf(String::isNotBlank) ?: e::class.simpleName.orEmpty()
-                webhookNotifier.send(event, task, reason)
+                val message = if (event == "error") {
+                    "FGA 任務發生異常，已無法繼續。任務：$task。原因：$reason"
+                } else {
+                    "FGA 任務已結束。任務：$task。原因：$reason"
+                }
+                webhookNotifier.send(message)
             }
         }
 
