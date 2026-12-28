@@ -74,7 +74,7 @@ class AutoBattle @Inject constructor(
         data object Paused : ExitReason()
         data object StopAfterThisRun : ExitReason()
         data object OutOfCommandSpells : ExitReason()
-        class SpecifiedActionUnavailable(val description: String) : ExitReason()
+        class SpecifiedActionUnavailable(val description: String) : ExitReason(Exception(description))
     }
 
     internal class BattleExitException(val reason: ExitReason) : Exception(reason.cause)
