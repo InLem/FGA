@@ -94,7 +94,16 @@ class Caster @Inject constructor(
             if (isCommandSpellExist) {
                 locations.battle.skillOkClick.click()
             } else {
-                throw AutoBattle.BattleExitException(AutoBattle.ExitReason.OutOfCommandSpells)
+                val description = "指定御主指令咒術 $skill 不可使用：目前沒有可用的令咒，或指令咒術按鈕未能辨識。"
+                messages.notify(
+                    ScriptNotify.ActionUnavailable(
+                        action = "御主指令咒術 $skill",
+                        reason = description,
+                    ),
+                )
+                throw AutoBattle.BattleExitException(
+                    AutoBattle.ExitReason.SpecifiedActionUnavailable(description),
+                )
             }
 
             0.5.seconds.wait()
