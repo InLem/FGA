@@ -686,6 +686,8 @@ If your FGO version isn't recognized or runs inside an app cloner, select your s
     <string name="p_webhook_device_name_hint">Leave blank to use the detected phone model</string>
     <string name="p_webhook_device_name_auto">Automatic: %1$s (tap to set a custom name)</string>
     <string name="p_webhook_test_section">Test notification events</string>
+    <string name="p_webhook_test_hint">These buttons send simulated notifications only; they do not perform game actions. Testing works even when task notifications are disabled.</string>
+    <string name="p_webhook_test_ap_depleted">AP depleted</string>
     <string name="p_webhook_test_task_completed">Task completed</string>
     <string name="p_webhook_test_ap_wait">AP depleted / waiting for recovery</string>
     <string name="p_webhook_test_inventory_full">Inventory full</string>
