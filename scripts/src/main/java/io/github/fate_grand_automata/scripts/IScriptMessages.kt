@@ -9,7 +9,10 @@ import kotlin.time.Duration
 sealed class ScriptNotify {
     data object CEGet : ScriptNotify()
     data object CEDropped : ScriptNotify()
-    class WaitForAPRegen(val minutes: Int = 1) : ScriptNotify()
+    class WaitForAPRegen(
+        val minutes: Int = 1,
+        val afterCompletedRun: Boolean = false,
+    ) : ScriptNotify()
     class FailedToDetermineCards(
         val cards: List<CommandCard.Face>,
         val unknownCardTypes: Boolean,
