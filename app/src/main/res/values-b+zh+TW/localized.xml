@@ -647,6 +647,8 @@ Order Change"</string>
     <string name="update_download_success">"更新已下載完成，於 5 秒鐘後重啟"</string>
     <string name="wait_ap_regen_toast_message">"等待 AP 恢復中，%d 分鐘後重新檢查"</string>
     <string name="withdraw_disabled">"已關閉撤退功能且從者已全數退場"</string>
+    <string name="p_webhook_parameters_title">Webhook 傳送參數說明</string>
+    <string name="p_webhook_parameters_summary">FGA 會在 Webhook 網址附帶以下兩個參數，供 MacroDroid 接收：\nvol1：設備名稱，可在上方自訂；留白時自動使用手機型號。\nvol2：FGA 自動產生的通知內容，例如任務完成、AP 不足或錯誤原因；不需要自行設定。</string>
     <string name="p_webhook_test_section">測試各種通知事件</string>
     <string name="p_webhook_test_hint">以下按鈕會直接發送模擬通知，不會執行遊戲操作；測試不受通知啟用開關影響。</string>
     <string name="p_webhook_test_ap_depleted">AP 已耗盡</string>
