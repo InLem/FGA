@@ -19,6 +19,7 @@ sealed class ScriptNotify {
     class SupportListUpdatingIn(val time: Duration) : ScriptNotify()
     class BetweenRuns(val refills: Int, val runs: Int, val ceDrops: Int) : ScriptNotify()
     data object BondLevelUp : ScriptNotify()
+    data object ResetAPRecoveryWebhook : ScriptNotify()
 }
 
 sealed class ScriptLog {
