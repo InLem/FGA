@@ -121,7 +121,8 @@ class ScriptMessages @Inject constructor(
         }
     }
 
-    override fun notify(action: ScriptNotify) = when (action) {
+    override fun notify(action: ScriptNotify) {
+        when (action) {
         ScriptNotify.CEDropped -> notify(context.getString(R.string.ce_dropped))
 
         ScriptNotify.CEGet -> notify(context.getString(R.string.ce_get))
@@ -176,8 +177,8 @@ class ScriptMessages @Inject constructor(
                 context.getString(R.string.bond_level_up),
             )
         }
+        }
     }
-
     private fun makeRefillAndRunsMessage(timesRan: Int, timesRefilled: Int, ceDropCount: Int) = buildString {
         val perServerConfigPref = prefs.selectedServerConfigPref
 
