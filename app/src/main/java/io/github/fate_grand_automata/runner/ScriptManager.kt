@@ -177,7 +177,7 @@ class ScriptManager @Inject constructor(
                             "FGA 道具／庫存已滿。任務：$task。原因：$reason"
 
                         is AutoBattle.ExitReason.SpecifiedActionUnavailable ->
-                            "FGA 找不到或無法使用指定指令卡／技能，任務已停止。任務：$task。原因：$reason"
+                            "FGA 找不到或無法使用指定指令卡／技能，任務已停止。任務：$task。原因：${e.reason.description}"
 
                         else -> if (e.reason is AutoBattle.ExitReason.Unexpected) {
                             "FGA 任務發生未預期錯誤。任務：$task。原因：$reason"
