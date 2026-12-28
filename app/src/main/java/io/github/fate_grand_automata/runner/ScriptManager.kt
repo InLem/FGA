@@ -664,6 +664,7 @@ class ScriptManager @Inject constructor(
             uiStateHolder.isRecording = true
         }
 
+        messages.resetAPRecoveryWebhookState()
         entryPoint.run()
     }
 
