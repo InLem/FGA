@@ -648,6 +648,8 @@ Order Change"</string>
     <string name="wait_ap_regen_toast_message">"等待 AP 恢復中，%d 分鐘後重新檢查"</string>
     <string name="withdraw_disabled">"已關閉撤退功能且從者已全數退場"</string>
     <string name="p_webhook_test_section">測試各種通知事件</string>
+    <string name="p_webhook_test_hint">以下按鈕會直接發送模擬通知，不會執行遊戲操作；測試不受通知啟用開關影響。</string>
+    <string name="p_webhook_test_ap_depleted">AP 已耗盡</string>
     <string name="p_webhook_test_task_completed">任務正常完成</string>
     <string name="p_webhook_test_ap_wait">AP 不足／等待恢復</string>
     <string name="p_webhook_test_inventory_full">道具或庫存已滿</string>
