@@ -168,10 +168,6 @@ class ScriptMessages @Inject constructor(
             }
 
             is ScriptNotify.BetweenRuns -> {
-                // A completed run starts a new AP check cycle. Allow the next AP wait
-                // to send its own webhook, even if this script waited for AP at startup.
-                hasSentAPRecoveryWebhook = false
-
                 val msg = makeRefillAndRunsMessage(
                     timesRefilled = action.refills,
                     timesRan = action.runs,
@@ -179,6 +175,10 @@ class ScriptMessages @Inject constructor(
                 )
 
                 toast(msg)
+            }
+
+            ScriptNotify.ResetAPRecoveryWebhook -> {
+                hasSentAPRecoveryWebhook = false
             }
 
             is ScriptNotify.BondLevelUp -> {
