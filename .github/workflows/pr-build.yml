@@ -35,6 +35,8 @@ env:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
     permissions:
       contents: read
     steps:
@@ -55,6 +57,13 @@ jobs:
           VERSION_NAME=$VERSION_CODE
           echo "FGA_VERSION_CODE=$VERSION_CODE" >>${GITHUB_ENV}
           echo "FGA_VERSION_NAME=$VERSION_NAME" >>${GITHUB_ENV}
+
+      - name: Restore release signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          test -n "$KEYSTORE_BASE64"
+          echo "$KEYSTORE_BASE64" | base64 --decode > app/datatracker-release.p12
 
       - name: Run unit tests
         run: ./gradlew test
@@ -95,4 +104,8 @@ jobs:
       - name: Check formatting
         if: ${{ !cancelled() }}
         run: ./gradlew spotlessCheck
+
+      - name: Remove release signing key
+        if: always()
+        run: rm -f app/datatracker-release.p12
 
