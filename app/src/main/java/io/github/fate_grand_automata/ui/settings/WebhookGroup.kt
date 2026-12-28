@@ -136,12 +136,28 @@ fun SettingsEntries.webhookGroup(vm: SettingsViewModel) {
     item {
         val testing by vm.webhookTesting
         val testResult by vm.webhookTestResult
+        val testCases = listOf(
+            R.string.p_webhook_test_task_completed to "FGA 測試：任務正常完成。",
+            R.string.p_webhook_test_ap_wait to "FGA 測試：任務完成後 AP 不足，開始等待 AP 恢復。",
+            R.string.p_webhook_test_inventory_full to "FGA 測試：道具或庫存已滿，任務中止。",
+            R.string.p_webhook_test_screen_failed to "FGA 測試：遊戲畫面辨識失敗，任務中止。",
+            R.string.p_webhook_test_unexpected_error to "FGA 測試：發生未預期程式錯誤，任務中止。",
+            R.string.p_webhook_test_start_failed to "FGA 測試：任務無法啟動。",
+            R.string.p_webhook_test_card_missing to "FGA 測試：找不到指定指令卡，任務已停止。",
+            R.string.p_webhook_test_np_unavailable to "FGA 測試：指定寶具不可用（NP 未充滿或未能辨識），任務已停止。",
+            R.string.p_webhook_test_skill_missing to "FGA 測試：找不到指定技能，任務已停止。",
+            R.string.p_webhook_test_skill_cooldown to "FGA 測試：指定技能仍在冷卻中，任務已停止。",
+            R.string.p_webhook_test_skill_unavailable to "FGA 測試：指定技能目前無法使用，任務已停止。",
+        )
         Column(modifier = Modifier.padding(12.dp)) {
-            Button(
-                onClick = vm::testWebhook,
-                enabled = !testing,
-            ) {
-                Text(stringResource(if (testing) R.string.p_webhook_testing else R.string.p_webhook_test))
+            Text(stringResource(R.string.p_webhook_test_section))
+            testCases.forEach { (label, message) ->
+                Button(
+                    onClick = { vm.testWebhook(message) },
+                    enabled = !testing,
+                ) {
+                    Text(stringResource(if (testing) R.string.p_webhook_testing else label))
+                }
             }
             if (testResult != null) {
                 Text(
