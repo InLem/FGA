@@ -2,6 +2,7 @@ package io.github.fate_grand_automata.scripts.modules
 
 import io.github.fate_grand_automata.scripts.IFgoAutomataApi
 import io.github.fate_grand_automata.scripts.ScriptLog
+import io.github.fate_grand_automata.scripts.ScriptNotify
 import io.github.fate_grand_automata.scripts.enums.BraveChainEnum
 import io.github.fate_grand_automata.scripts.enums.CardTypeEnum
 import io.github.fate_grand_automata.scripts.models.CommandCard
@@ -99,6 +100,20 @@ class Card @Inject constructor(
     }
 
     fun clickCommandCards(cards: List<ParsedCard>, npUsage: NPUsage) {
+        val missingNps = npUsage.nps - npUsage.nps.detected()
+        if (missingNps.isNotEmpty()) {
+            val description = "指定寶具 ${missingNps.joinToString()} 未能在目前指令卡畫面辨識，可能是 NP 尚未充滿、寶具不存在，或無法確認從者卡面。"
+            messages.notify(
+                ScriptNotify.ActionUnavailable(
+                    action = "指定寶具 ${missingNps.joinToString()}",
+                    reason = description,
+                ),
+            )
+            throw io.github.fate_grand_automata.scripts.entrypoints.AutoBattle.BattleExitException(
+                io.github.fate_grand_automata.scripts.entrypoints.AutoBattle.ExitReason.SpecifiedActionUnavailable(description),
+            )
+        }
+
         val pickedCards = pickCards(cards, npUsage)
             .take(3)
 
