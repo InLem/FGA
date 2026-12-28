@@ -171,6 +171,7 @@ class AutoBattle @Inject constructor(
             { battle.isIdle() } to {
                 storySkipPossible = false
                 isInBattle = true
+                messages.notify(ScriptNotify.ResetAPRecoveryWebhook)
                 battle.performBattle()
             },
             { isInMenu() } to { menu() },
