@@ -27,6 +27,8 @@ jobs:
   publish:
     if: github.ref == 'refs/heads/feature/webhook-notifications'
     runs-on: ubuntu-latest
+    env:
+      KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
     steps:
       - uses: actions/checkout@v7.0.1
 
@@ -51,6 +53,8 @@ jobs:
         run: |
           test -n "$KEYSTORE_BASE64"
           echo "$KEYSTORE_BASE64" | base64 --decode > app/datatracker-release.p12
+          test -s app/datatracker-release.p12
+          keytool -list -storetype PKCS12 -keystore app/datatracker-release.p12 -storepass "$KEYSTORE_PASS" -alias datatracker >/dev/null
 
       - name: Run unit tests
         run: ./gradlew test
