@@ -153,14 +153,6 @@ class ScriptMessages @Inject constructor(
                     )
                 }
             }
-
-            if (prefsCore.webhookEnabled.get()) {
-                scope.launch {
-                    webhookNotifier.send(
-                        "FGA 任務已正常完成，AP 不足，開始等待 AP 恢復。任務：${prefsCore.scriptMode.get().name}",
-                    )
-                }
-            }
         }
 
         is ScriptNotify.BetweenRuns -> {
