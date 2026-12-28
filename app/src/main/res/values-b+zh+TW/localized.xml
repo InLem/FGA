@@ -647,4 +647,16 @@ Order Change"</string>
     <string name="update_download_success">"更新已下載完成，於 5 秒鐘後重啟"</string>
     <string name="wait_ap_regen_toast_message">"等待 AP 恢復中，%d 分鐘後重新檢查"</string>
     <string name="withdraw_disabled">"已關閉撤退功能且從者已全數退場"</string>
+    <string name="p_webhook_test_section">測試各種通知事件</string>
+    <string name="p_webhook_test_task_completed">任務正常完成</string>
+    <string name="p_webhook_test_ap_wait">AP 不足／等待恢復</string>
+    <string name="p_webhook_test_inventory_full">道具或庫存已滿</string>
+    <string name="p_webhook_test_screen_failed">遊戲畫面辨識失敗</string>
+    <string name="p_webhook_test_unexpected_error">未預期程式錯誤</string>
+    <string name="p_webhook_test_start_failed">任務無法啟動</string>
+    <string name="p_webhook_test_card_missing">找不到指定指令卡</string>
+    <string name="p_webhook_test_np_unavailable">指定寶具不可用</string>
+    <string name="p_webhook_test_skill_missing">找不到指定技能</string>
+    <string name="p_webhook_test_skill_cooldown">指定技能冷卻中</string>
+    <string name="p_webhook_test_skill_unavailable">指定技能無法使用</string>
 </resources>
