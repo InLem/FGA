@@ -501,6 +501,6 @@ class AutoBattle @Inject constructor(
             confirmPodUsage -> locations.ordealCallConfirmPodUseRegion.center.click()
         }
 
-        refill.refill()
+        refill.refill(afterCompletedRun = state.runs > 0)
     }
 }
