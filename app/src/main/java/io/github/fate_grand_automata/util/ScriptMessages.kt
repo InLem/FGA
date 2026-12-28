@@ -123,62 +123,63 @@ class ScriptMessages @Inject constructor(
 
     override fun notify(action: ScriptNotify) {
         when (action) {
-        ScriptNotify.CEDropped -> notify(context.getString(R.string.ce_dropped))
+            ScriptNotify.CEDropped -> notify(context.getString(R.string.ce_dropped))
 
-        ScriptNotify.CEGet -> notify(context.getString(R.string.ce_get))
+            ScriptNotify.CEGet -> notify(context.getString(R.string.ce_get))
 
-        is ScriptNotify.FailedToDetermineCards -> {
-            var msg = context.getString(R.string.failed_to_determine_card, action.cards)
-            if (action.unknownCardTypes) {
-                msg += "\n" + context.getString(R.string.unknown_card_type)
+            is ScriptNotify.FailedToDetermineCards -> {
+                var msg = context.getString(R.string.failed_to_determine_card, action.cards)
+                if (action.unknownCardTypes) {
+                    msg += "\n" + context.getString(R.string.unknown_card_type)
+                }
+                if (action.unknownServants) {
+                    msg += "\n" + context.getString(R.string.unknown_servant_card)
+                }
+
+                toast(msg)
+
+                Timber.d(msg)
             }
-            if (action.unknownServants) {
-                msg += "\n" + context.getString(R.string.unknown_servant_card)
+
+            is ScriptNotify.SupportListUpdatingIn -> {
+                toast(
+                    context.getString(R.string.support_list_updated_in, action.time.toString(DurationUnit.SECONDS, 0)),
+                )
             }
 
-            toast(msg)
+            is ScriptNotify.WaitForAPRegen -> {
+                toast(
+                    context.getString(R.string.wait_ap_regen_toast_message, action.minutes),
+                )
 
-            Timber.d(msg)
-        }
-
-        is ScriptNotify.SupportListUpdatingIn -> {
-            toast(
-                context.getString(R.string.support_list_updated_in, action.time.toString(DurationUnit.SECONDS, 0)),
-            )
-        }
-
-        is ScriptNotify.WaitForAPRegen -> {
-            toast(
-                context.getString(R.string.wait_ap_regen_toast_message, action.minutes),
-            )
-
-            if (!hasSentAPRecoveryWebhook && prefsCore.webhookEnabled.get()) {
-                hasSentAPRecoveryWebhook = true
-                scope.launch {
-                    webhookNotifier.send(
-                        "FGA 任務已正常完成，AP 不足，開始等待 AP 恢復。任務：${prefsCore.scriptMode.get().name}",
-                    )
+                if (!hasSentAPRecoveryWebhook && prefsCore.webhookEnabled.get()) {
+                    hasSentAPRecoveryWebhook = true
+                    scope.launch {
+                        webhookNotifier.send(
+                            "FGA 任務已正常完成，AP 不足，開始等待 AP 恢復。任務：${prefsCore.scriptMode.get().name}",
+                        )
+                    }
                 }
             }
-        }
 
-        is ScriptNotify.BetweenRuns -> {
-            val msg = makeRefillAndRunsMessage(
-                timesRefilled = action.refills,
-                timesRan = action.runs,
-                ceDropCount = action.ceDrops,
-            )
+            is ScriptNotify.BetweenRuns -> {
+                val msg = makeRefillAndRunsMessage(
+                    timesRefilled = action.refills,
+                    timesRan = action.runs,
+                    ceDropCount = action.ceDrops,
+                )
 
-            toast(msg)
-        }
+                toast(msg)
+            }
 
-        is ScriptNotify.BondLevelUp -> {
-            notify(
-                context.getString(R.string.bond_level_up),
-            )
-        }
+            is ScriptNotify.BondLevelUp -> {
+                notify(
+                    context.getString(R.string.bond_level_up),
+                )
+            }
         }
     }
+
     private fun makeRefillAndRunsMessage(timesRan: Int, timesRefilled: Int, ceDropCount: Int) = buildString {
         val perServerConfigPref = prefs.selectedServerConfigPref
 
