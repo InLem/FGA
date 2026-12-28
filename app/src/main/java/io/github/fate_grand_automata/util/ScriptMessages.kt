@@ -31,6 +31,11 @@ class ScriptMessages @Inject constructor(
     @param:ServiceCoroutineScope private val scope: CoroutineScope,
 ) : IScriptMessages {
     private val context: Context = service
+    private var hasSentAPRecoveryWebhook = false
+
+    fun resetAPRecoveryWebhookState() {
+        hasSentAPRecoveryWebhook = false
+    }
 
     private val handler by lazy {
         Handler(Looper.getMainLooper())
@@ -146,7 +151,8 @@ class ScriptMessages @Inject constructor(
                 context.getString(R.string.wait_ap_regen_toast_message, action.minutes),
             )
 
-            if (prefsCore.webhookEnabled.get()) {
+            if (!hasSentAPRecoveryWebhook && prefsCore.webhookEnabled.get()) {
+                hasSentAPRecoveryWebhook = true
                 scope.launch {
                     webhookNotifier.send(
                         "FGA 任務已正常完成，AP 不足，開始等待 AP 恢復。任務：${prefsCore.scriptMode.get().name}",
