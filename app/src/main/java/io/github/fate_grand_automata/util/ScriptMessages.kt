@@ -152,7 +152,7 @@ class ScriptMessages @Inject constructor(
                     context.getString(R.string.wait_ap_regen_toast_message, action.minutes),
                 )
 
-                if (!hasSentAPRecoveryWebhook && prefsCore.webhookEnabled.get()) {
+                if (action.afterCompletedRun && !hasSentAPRecoveryWebhook && prefsCore.webhookEnabled.get()) {
                     hasSentAPRecoveryWebhook = true
                     scope.launch {
                         webhookNotifier.send(
