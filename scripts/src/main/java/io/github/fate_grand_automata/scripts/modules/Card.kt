@@ -110,7 +110,9 @@ class Card @Inject constructor(
                 ),
             )
             throw io.github.fate_grand_automata.scripts.entrypoints.AutoBattle.BattleExitException(
-                io.github.fate_grand_automata.scripts.entrypoints.AutoBattle.ExitReason.SpecifiedActionUnavailable(description),
+                io.github.fate_grand_automata.scripts.entrypoints.AutoBattle.ExitReason.SpecifiedActionUnavailable(
+                    description,
+                ),
             )
         }
 
