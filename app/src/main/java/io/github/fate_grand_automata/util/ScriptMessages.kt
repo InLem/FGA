@@ -7,11 +7,16 @@ import android.os.Looper
 import android.widget.Toast
 import dagger.hilt.android.scopes.ServiceScoped
 import io.github.fate_grand_automata.R
+import io.github.fate_grand_automata.di.service.ServiceCoroutineScope
 import io.github.fate_grand_automata.runner.ScriptRunnerNotification
+import io.github.fate_grand_automata.runner.WebhookNotifier
+import io.github.fate_grand_automata.prefs.core.PrefsCore
 import io.github.fate_grand_automata.scripts.IScriptMessages
 import io.github.fate_grand_automata.scripts.ScriptLog
 import io.github.fate_grand_automata.scripts.ScriptNotify
 import io.github.fate_grand_automata.scripts.prefs.IPreferences
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 import timber.log.Timber
 import javax.inject.Inject
 import kotlin.time.DurationUnit
@@ -21,6 +26,9 @@ class ScriptMessages @Inject constructor(
     service: Service,
     private val notification: ScriptRunnerNotification,
     private val prefs: IPreferences,
+    private val prefsCore: PrefsCore,
+    private val webhookNotifier: WebhookNotifier,
+    @param:ServiceCoroutineScope private val scope: CoroutineScope,
 ) : IScriptMessages {
     private val context: Context = service
 
@@ -76,6 +84,10 @@ class ScriptMessages @Inject constructor(
             Timber.d("Clicking cards: ${item.cards}")
         }
 
+        is ScriptLog.NPsGroupedByWave -> {
+            Timber.d("NPs grouped by wave: ${item.groups}")
+        }
+
         is ScriptLog.NPsGroupedByFaceCards -> {
             Timber.d("NPs grouped with Face-cards: ${item.groups}")
         }
@@ -116,10 +128,10 @@ class ScriptMessages @Inject constructor(
         is ScriptNotify.FailedToDetermineCards -> {
             var msg = context.getString(R.string.failed_to_determine_card, action.cards)
             if (action.unknownCardTypes) {
-                msg += "\n" + context.getString(R.string.unknown_card_type)
+                msg += "\\n" + context.getString(R.string.unknown_card_type)
             }
             if (action.unknownServants) {
-                msg += "\n" + context.getString(R.string.unknown_servant_card)
+                msg += "\\n" + context.getString(R.string.unknown_servant_card)
             }
 
             toast(msg)
@@ -137,6 +149,14 @@ class ScriptMessages @Inject constructor(
             toast(
                 context.getString(R.string.wait_ap_regen_toast_message, action.minutes),
             )
+
+            if (prefsCore.webhookEnabled.get()) {
+                scope.launch {
+                    webhookNotifier.send(
+                        "FGA 任務已正常完成，AP 不足，開始等待 AP 恢復。任務：${prefsCore.scriptMode.get().name}",
+                    )
+                }
+            }
         }
 
         is ScriptNotify.BetweenRuns -> {
