@@ -127,7 +127,7 @@ class ScriptMessages @Inject constructor(
                 msg += "\n" + context.getString(R.string.unknown_card_type)
             }
             if (action.unknownServants) {
-                msg += "\\n" + context.getString(R.string.unknown_servant_card)
+                msg += "\n" + context.getString(R.string.unknown_servant_card)
             }
 
             toast(msg)
