@@ -685,4 +685,16 @@ If your FGO version isn't recognized or runs inside an app cloner, select your s
     <string name="p_webhook_device_name">Device name (vol1)</string>
     <string name="p_webhook_device_name_hint">Leave blank to use the detected phone model</string>
     <string name="p_webhook_device_name_auto">Automatic: %1$s (tap to set a custom name)</string>
+    <string name="p_webhook_test_section">Test notification events</string>
+    <string name="p_webhook_test_task_completed">Task completed</string>
+    <string name="p_webhook_test_ap_wait">AP depleted / waiting for recovery</string>
+    <string name="p_webhook_test_inventory_full">Inventory full</string>
+    <string name="p_webhook_test_screen_failed">Game screen detection failed</string>
+    <string name="p_webhook_test_unexpected_error">Unexpected program error</string>
+    <string name="p_webhook_test_start_failed">Task failed to start</string>
+    <string name="p_webhook_test_card_missing">Specified command card not found</string>
+    <string name="p_webhook_test_np_unavailable">Specified Noble Phantasm unavailable</string>
+    <string name="p_webhook_test_skill_missing">Specified skill not found</string>
+    <string name="p_webhook_test_skill_cooldown">Specified skill is on cooldown</string>
+    <string name="p_webhook_test_skill_unavailable">Specified skill unavailable</string>
 </resources>
