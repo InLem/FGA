@@ -8,6 +8,7 @@ import io.github.fate_grand_automata.scripts.models.CommandCard
 import io.github.fate_grand_automata.scripts.models.FieldSlot
 import io.github.fate_grand_automata.scripts.models.OrderChangeMember
 import io.github.fate_grand_automata.scripts.models.TeamSlot
+import io.github.fate_grand_automata.scripts.models.Skill
 import io.github.fate_grand_automata.scripts.models.skills
 import io.github.fate_grand_automata.scripts.models.toFieldSlot
 import io.github.fate_grand_automata.scripts.prefs.IBattleConfig
@@ -423,6 +424,26 @@ class ServantTracker @Inject constructor(api: IFgoAutomataApi, private val battl
         }
 
         return result
+    }
+
+    /**
+     * Checks whether a configured Servant skill still matches its captured, usable button icon.
+     * A dimmed cooldown button or a missing/replaced button does not match and must not be tapped.
+     */
+    fun isSkillButtonAvailable(skill: Skill.Servant): Boolean {
+        val fieldSlot = when (skill) {
+            Skill.Servant.A1, Skill.Servant.A2, Skill.Servant.A3 -> FieldSlot.A
+            Skill.Servant.B1, Skill.Servant.B2, Skill.Servant.B3 -> FieldSlot.B
+            Skill.Servant.C1, Skill.Servant.C2, Skill.Servant.C3 -> FieldSlot.C
+        }
+        val skillIndex = when (skill) {
+            Skill.Servant.A1, Skill.Servant.B1, Skill.Servant.C1 -> 0
+            Skill.Servant.A2, Skill.Servant.B2, Skill.Servant.C2 -> 1
+            Skill.Servant.A3, Skill.Servant.B3, Skill.Servant.C3 -> 2
+        }
+        val teamSlot = deployed[fieldSlot] ?: return false
+        val pattern = checkImages[teamSlot]?.skills?.getOrNull(skillIndex) ?: return false
+        return pattern in locations.battle.imageRegion(skill)
     }
 
     fun npCardsDetectedUsingServantFaces(): Set<CommandCard.NP> {
