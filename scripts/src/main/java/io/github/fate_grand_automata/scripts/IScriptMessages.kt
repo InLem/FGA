@@ -15,6 +15,7 @@ sealed class ScriptNotify {
         val unknownCardTypes: Boolean,
         val unknownServants: Boolean,
     ) : ScriptNotify()
+    class ActionUnavailable(val action: String, val reason: String) : ScriptNotify()
     class SupportListUpdatingIn(val time: Duration) : ScriptNotify()
     class BetweenRuns(val refills: Int, val runs: Int, val ceDrops: Int) : ScriptNotify()
     data object BondLevelUp : ScriptNotify()
