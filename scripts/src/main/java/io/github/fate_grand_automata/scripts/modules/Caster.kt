@@ -86,6 +86,22 @@ class Caster @Inject constructor(
             is Skill.CommandSpell -> locations.battle.master.locate(skill)
         }.click()
 
+        if (skill !is Skill.CommandSpell &&
+            locations.battle.extraInfoWindowCloseRegion.exists(images[Images.Close], timeout = 0.5.seconds)
+        ) {
+            locations.battle.extraInfoWindowCloseClick.click()
+            val description = "指定技能 $skill 無法使用：遊戲顯示了技能不可用提示，可能仍在冷卻中或不符合使用條件。"
+            messages.notify(
+                ScriptNotify.ActionUnavailable(
+                    action = "技能 $skill",
+                    reason = description,
+                ),
+            )
+            throw AutoBattle.BattleExitException(
+                AutoBattle.ExitReason.SpecifiedActionUnavailable(description),
+            )
+        }
+
         if (skill is Skill.CommandSpell) {
             // has an extra confirmation window
 
