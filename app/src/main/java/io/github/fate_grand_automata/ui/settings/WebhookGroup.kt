@@ -138,6 +138,7 @@ fun SettingsEntries.webhookGroup(vm: SettingsViewModel) {
         val testResult by vm.webhookTestResult
         val testCases = listOf(
             R.string.p_webhook_test_task_completed to "FGA 測試：任務正常完成。",
+            R.string.p_webhook_test_ap_depleted to "FGA 測試：AP 已耗盡，任務停止。",
             R.string.p_webhook_test_ap_wait to "FGA 測試：任務完成後 AP 不足，開始等待 AP 恢復。",
             R.string.p_webhook_test_inventory_full to "FGA 測試：道具或庫存已滿，任務中止。",
             R.string.p_webhook_test_screen_failed to "FGA 測試：遊戲畫面辨識失敗，任務中止。",
@@ -151,6 +152,7 @@ fun SettingsEntries.webhookGroup(vm: SettingsViewModel) {
         )
         Column(modifier = Modifier.padding(12.dp)) {
             Text(stringResource(R.string.p_webhook_test_section))
+            Text(stringResource(R.string.p_webhook_test_hint))
             testCases.forEach { (label, message) ->
                 Button(
                     onClick = { vm.testWebhook(message) },
