@@ -7,8 +7,8 @@ import io.github.fate_grand_automata.scripts.enums.CardTypeEnum
 import io.github.fate_grand_automata.scripts.models.CommandCard
 import io.github.fate_grand_automata.scripts.models.FieldSlot
 import io.github.fate_grand_automata.scripts.models.OrderChangeMember
-import io.github.fate_grand_automata.scripts.models.TeamSlot
 import io.github.fate_grand_automata.scripts.models.Skill
+import io.github.fate_grand_automata.scripts.models.TeamSlot
 import io.github.fate_grand_automata.scripts.models.skills
 import io.github.fate_grand_automata.scripts.models.toFieldSlot
 import io.github.fate_grand_automata.scripts.prefs.IBattleConfig
@@ -479,6 +479,19 @@ class ServantTracker @Inject constructor(api: IFgoAutomataApi, private val battl
     }
 
     /**
+     * Refreshes the skill-button templates after a Servant changes form, because the button art
+     * can change with the form and must not be compared with a stale screenshot.
+     */
+    private fun refreshSkillPatterns(teamSlot: TeamSlot, slot: FieldSlot) {
+        val data = checkImages[teamSlot] ?: return
+        val refreshedSkills = slot.skills().map { skill ->
+            locations.battle.imageRegion(skill).getPattern("Servant $teamSlot ${skill.autoSkillCode}")
+        }
+        data.skills.forEach(Pattern::close)
+        checkImages[teamSlot] = TeamSlotData(data.checkImage, refreshedSkills)
+    }
+
+    /**
      * Updates the form of the Servant in [fieldSlot] after a skill like Mélusine's or Ptolemaios's 3rd skill.
      * The form is read from the portrait, so a skill that was rejected (e.g. on cooldown) changes nothing.
      *
@@ -502,14 +515,19 @@ class ServantTracker @Inject constructor(api: IFgoAutomataApi, private val battl
 
             initFaceCard(teamSlot, fieldSlot, addAnotherImage = true)
                 ?.let { transformedNpCardTypes[teamSlot] = it }
+            refreshSkillPatterns(teamSlot, fieldSlot)
             return
         }
 
+        val wasTransformed = teamSlot in transformedServants
         useSameSnapIn {
             when {
                 otherForm in portraitRegion -> transformedServants += teamSlot
                 originalForm in portraitRegion -> transformedServants -= teamSlot
             }
+        }
+        if (wasTransformed != (teamSlot in transformedServants)) {
+            refreshSkillPatterns(teamSlot, fieldSlot)
         }
     }
 
