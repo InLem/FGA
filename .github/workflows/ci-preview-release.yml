@@ -1,0 +1,77 @@
+name: Publish CI Preview
+
+on:
+  push:
+    branches:
+      - feature/webhook-notifications
+    paths-ignore:
+      - '*.md'
+      - 'docs/**'
+      - 'wiki/**'
+  workflow_dispatch:
+
+concurrency:
+  group: fga-ci-preview
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+env:
+  JAVA_VERSION: 21
+  JAVA_DISTRO: temurin
+  VERSION_CODE: '${{ github.run_number }}'
+  GRADLE_OPTS: '-Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC"'
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/feature/webhook-notifications'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Set up JDK ${{ env.JAVA_VERSION }}
+        uses: actions/setup-java@v6.3.0
+        with:
+          java-version: ${{ env.JAVA_VERSION }}
+          distribution: ${{ env.JAVA_DISTRO }}
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6.5.0
+
+      - name: Set CI version
+        shell: bash
+        run: |
+          echo "FGA_VERSION_CODE=$VERSION_CODE" >> "$GITHUB_ENV"
+          echo "FGA_VERSION_NAME=CI-$VERSION_CODE" >> "$GITHUB_ENV"
+
+      - name: Run unit tests
+        run: ./gradlew test
+
+      - name: Build CI APK
+        run: ./gradlew assembleCi --parallel
+
+      - name: Check formatting
+        run: ./gradlew spotlessCheck
+
+      - name: Rename APK
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/ci/app-ci.apk dist/FGA-CI.apk
+
+      - name: Publish or update latest CI preview
+        uses: softprops/action-gh-release@v3.0.6
+        with:
+          tag_name: ci-latest
+          target_commitish: feature/webhook-notifications
+          name: FGA CI (Latest)
+          body: |
+            This is an automatically updated CI preview build from the `feature/webhook-notifications` branch.
+
+            - Pre-release; not an official stable release.
+            - Updated automatically after a successful build, tests, and formatting check.
+            - Install over the previous FGA CI build; the existing CI application ID and signing configuration are retained.
+          prerelease: true
+          make_latest: false
+          overwrite_files: true
+          files: dist/FGA-CI.apk
