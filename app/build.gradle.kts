@@ -45,8 +45,8 @@ android {
             keyPassword = "123abc"
         }
         create("release") {
-            storeFile = file("datatracker-release.p12")
-            storeType = "pkcs12"
+            storeFile = rootProject.file("app/datatracker-release.p12")
+            storeType = "PKCS12"
             storePassword = System.getenv("KEYSTORE_PASS")
             keyAlias = "datatracker"
             keyPassword = System.getenv("KEYSTORE_PASS")
