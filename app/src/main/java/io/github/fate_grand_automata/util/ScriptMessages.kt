@@ -150,9 +150,6 @@ class ScriptMessages @Inject constructor(
             is ScriptNotify.ActionUnavailable -> {
                 val msg = "FGA 任務已停止\n原因：${action.action}\n詳細說明：${action.reason}\n未繼續執行後續指令。"
                 toast(msg)
-                if (prefsCore.webhookEnabled.get()) {
-                    scope.launch { webhookNotifier.send(msg) }
-                }
             }
 
             is ScriptNotify.WaitForAPRegen -> {
