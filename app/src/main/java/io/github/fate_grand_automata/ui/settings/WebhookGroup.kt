@@ -134,6 +134,14 @@ fun SettingsEntries.webhookGroup(vm: SettingsViewModel) {
     }
 
     item {
+        Preference(
+            title = stringResource(R.string.p_webhook_parameters_title),
+            summary = stringResource(R.string.p_webhook_parameters_summary),
+            enabled = false,
+        )
+    }
+
+    item {
         val testing by vm.webhookTesting
         val testResult by vm.webhookTestResult
         val testCases = listOf(
