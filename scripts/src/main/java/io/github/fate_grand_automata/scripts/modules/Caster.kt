@@ -2,6 +2,7 @@ package io.github.fate_grand_automata.scripts.modules
 
 import io.github.fate_grand_automata.scripts.IFgoAutomataApi
 import io.github.fate_grand_automata.scripts.Images
+import io.github.fate_grand_automata.scripts.ScriptNotify
 import io.github.fate_grand_automata.scripts.entrypoints.AutoBattle
 import io.github.fate_grand_automata.scripts.enums.SpamEnum
 import io.github.fate_grand_automata.scripts.models.AutoSkillAction
@@ -63,6 +64,22 @@ class Caster @Inject constructor(
     private fun castSkill(skill: Skill, target: ServantTarget?) = castSkill(skill, listOfNotNull(target))
 
     private fun castSkill(skill: Skill, targets: List<ServantTarget>) {
+        if (skill is Skill.Servant) {
+            val available = useSameSnapIn { servantTracker.isSkillButtonAvailable(skill) }
+            if (!available) {
+                val description = "指定技能 $skill 的按鈕不存在或不可用（可能仍在冷卻中、從者已不在場，或遊戲條件不允許使用）。"
+                messages.notify(
+                    ScriptNotify.ActionUnavailable(
+                        action = "從者技能 $skill",
+                        reason = description,
+                    ),
+                )
+                throw AutoBattle.BattleExitException(
+                    AutoBattle.ExitReason.SpecifiedActionUnavailable(description),
+                )
+            }
+        }
+
         when (skill) {
             is Skill.Master -> locations.battle.master.locate(skill)
             is Skill.Servant -> locations.battle.locate(skill)
