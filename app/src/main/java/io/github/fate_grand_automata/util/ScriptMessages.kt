@@ -8,18 +8,13 @@ import android.widget.Toast
 import dagger.hilt.android.scopes.ServiceScoped
 import io.github.fate_grand_automata.R
 import io.github.fate_grand_automata.di.service.ServiceCoroutineScope
-import io.github.fate_grand_automata.di.service.ServiceCoroutineScope
 import io.github.fate_grand_automata.prefs.core.PrefsCore
 import io.github.fate_grand_automata.runner.ScriptRunnerNotification
-import io.github.fate_grand_automata.runner.WebhookNotifier
-import io.github.fate_grand_automata.prefs.core.PrefsCore
 import io.github.fate_grand_automata.runner.WebhookNotifier
 import io.github.fate_grand_automata.scripts.IScriptMessages
 import io.github.fate_grand_automata.scripts.ScriptLog
 import io.github.fate_grand_automata.scripts.ScriptNotify
 import io.github.fate_grand_automata.scripts.prefs.IPreferences
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import timber.log.Timber
@@ -31,9 +26,6 @@ class ScriptMessages @Inject constructor(
     service: Service,
     private val notification: ScriptRunnerNotification,
     private val prefs: IPreferences,
-    private val prefsCore: PrefsCore,
-    private val webhookNotifier: WebhookNotifier,
-    @param:ServiceCoroutineScope private val scope: CoroutineScope,
     private val prefsCore: PrefsCore,
     private val webhookNotifier: WebhookNotifier,
     @param:ServiceCoroutineScope private val scope: CoroutineScope,
