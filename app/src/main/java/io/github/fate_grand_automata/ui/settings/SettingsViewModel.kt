@@ -80,10 +80,14 @@ class SettingsViewModel @Inject constructor(
         false
     }
 
-    fun testWebhook() = viewModelScope.launch {
+    fun testWebhook(message: String) = viewModelScope.launch {
         webhookTesting.value = true
-        webhookTestResult.value = webhookNotifier.send("FGA Webhook 測試通知。")
-        webhookTesting.value = false
+        webhookTestResult.value = null
+        try {
+            webhookTestResult.value = webhookNotifier.send(message)
+        } finally {
+            webhookTesting.value = false
+        }
     }
 
     fun pickedDirectory(uri: Uri?) {
