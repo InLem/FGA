@@ -17,7 +17,7 @@ class Refill @Inject constructor(api: IFgoAutomataApi) : IFgoAutomataApi by api 
      * Refills the AP with apples depending on preferences.
      * If needed, loops and wait for AP regeneration
      */
-    private fun refillOnce() {
+    private fun refillOnce(afterCompletedRun: Boolean) {
         val perServerConfigPref = prefs.selectedServerConfigPref
 
         if (perServerConfigPref.resources.isNotEmpty() &&
@@ -36,7 +36,7 @@ class Refill @Inject constructor(api: IFgoAutomataApi) : IFgoAutomataApi by api 
         } else if (perServerConfigPref.waitForAPRegen) {
             locations.staminaCloseClick.click()
 
-            messages.notify(ScriptNotify.WaitForAPRegen())
+            messages.notify(ScriptNotify.WaitForAPRegen(afterCompletedRun = afterCompletedRun))
 
             60.seconds.wait()
         } else {
@@ -44,9 +44,9 @@ class Refill @Inject constructor(api: IFgoAutomataApi) : IFgoAutomataApi by api 
         }
     }
 
-    fun refill() {
+    fun refill(afterCompletedRun: Boolean) {
         if (images[Images.Stamina] in locations.staminaScreenRegion) {
-            refillOnce()
+            refillOnce(afterCompletedRun)
         }
     }
 
