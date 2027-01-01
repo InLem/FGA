@@ -1,6 +1,9 @@
 name: PR Build
 
 on:
+  push:
+    branches:
+      - feature/webhook-notifications
   pull_request:
     paths-ignore:
       - '.idea/**'
@@ -73,10 +76,10 @@ jobs:
     
       - name: Rename Artifacts
         run: |
-          if [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
-            build_name="${{ github.run_number }}"
-          else
+          if [ "${{ github.event_name }}" == "pull_request" ]; then
             build_name="${{ github.event.pull_request.number }}-build-${{ github.run_number }}"
+          else
+            build_name="${{ github.run_number }}"
           fi
 
           mv app/build/outputs/apk/ci/app-ci.apk app/build/outputs/apk/ci/fga-pr-$build_name.apk
