@@ -7,11 +7,16 @@ import android.os.Looper
 import android.widget.Toast
 import dagger.hilt.android.scopes.ServiceScoped
 import io.github.fate_grand_automata.R
+import io.github.fate_grand_automata.di.service.ServiceCoroutineScope
+import io.github.fate_grand_automata.prefs.core.PrefsCore
 import io.github.fate_grand_automata.runner.ScriptRunnerNotification
+import io.github.fate_grand_automata.runner.WebhookNotifier
 import io.github.fate_grand_automata.scripts.IScriptMessages
 import io.github.fate_grand_automata.scripts.ScriptLog
 import io.github.fate_grand_automata.scripts.ScriptNotify
 import io.github.fate_grand_automata.scripts.prefs.IPreferences
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 import timber.log.Timber
 import javax.inject.Inject
 import kotlin.time.DurationUnit
@@ -21,8 +26,16 @@ class ScriptMessages @Inject constructor(
     service: Service,
     private val notification: ScriptRunnerNotification,
     private val prefs: IPreferences,
+    private val prefsCore: PrefsCore,
+    private val webhookNotifier: WebhookNotifier,
+    @param:ServiceCoroutineScope private val scope: CoroutineScope,
 ) : IScriptMessages {
     private val context: Context = service
+    private var hasSentAPRecoveryWebhook = false
+
+    fun resetAPRecoveryWebhookState() {
+        hasSentAPRecoveryWebhook = false
+    }
 
     private val handler by lazy {
         Handler(Looper.getMainLooper())
@@ -108,51 +121,71 @@ class ScriptMessages @Inject constructor(
         }
     }
 
-    override fun notify(action: ScriptNotify) = when (action) {
-        ScriptNotify.CEDropped -> notify(context.getString(R.string.ce_dropped))
+    override fun notify(action: ScriptNotify) {
+        when (action) {
+            ScriptNotify.CEDropped -> notify(context.getString(R.string.ce_dropped))
 
-        ScriptNotify.CEGet -> notify(context.getString(R.string.ce_get))
+            ScriptNotify.CEGet -> notify(context.getString(R.string.ce_get))
 
-        is ScriptNotify.FailedToDetermineCards -> {
-            var msg = context.getString(R.string.failed_to_determine_card, action.cards)
-            if (action.unknownCardTypes) {
-                msg += "\n" + context.getString(R.string.unknown_card_type)
+            is ScriptNotify.FailedToDetermineCards -> {
+                var msg = context.getString(R.string.failed_to_determine_card, action.cards)
+                if (action.unknownCardTypes) {
+                    msg += "\n" + context.getString(R.string.unknown_card_type)
+                }
+                if (action.unknownServants) {
+                    msg += "\n" + context.getString(R.string.unknown_servant_card)
+                }
+
+                toast(msg)
+
+                Timber.d(msg)
             }
-            if (action.unknownServants) {
-                msg += "\n" + context.getString(R.string.unknown_servant_card)
+
+            is ScriptNotify.SupportListUpdatingIn -> {
+                toast(
+                    context.getString(R.string.support_list_updated_in, action.time.toString(DurationUnit.SECONDS, 0)),
+                )
             }
 
-            toast(msg)
+            is ScriptNotify.ActionUnavailable -> {
+                val msg = "FGA 任務已停止\n原因：${action.action}\n詳細說明：${action.reason}\n未繼續執行後續指令。"
+                toast(msg)
+            }
 
-            Timber.d(msg)
-        }
+            is ScriptNotify.WaitForAPRegen -> {
+                toast(
+                    context.getString(R.string.wait_ap_regen_toast_message, action.minutes),
+                )
 
-        is ScriptNotify.SupportListUpdatingIn -> {
-            toast(
-                context.getString(R.string.support_list_updated_in, action.time.toString(DurationUnit.SECONDS, 0)),
-            )
-        }
+                if (action.afterCompletedRun && !hasSentAPRecoveryWebhook && prefsCore.webhookEnabled.get()) {
+                    hasSentAPRecoveryWebhook = true
+                    scope.launch {
+                        webhookNotifier.send(
+                            "FGA 任務已正常完成，AP 不足，開始等待 AP 恢復。任務：${prefsCore.scriptMode.get().name}",
+                        )
+                    }
+                }
+            }
 
-        is ScriptNotify.WaitForAPRegen -> {
-            toast(
-                context.getString(R.string.wait_ap_regen_toast_message, action.minutes),
-            )
-        }
+            is ScriptNotify.BetweenRuns -> {
+                val msg = makeRefillAndRunsMessage(
+                    timesRefilled = action.refills,
+                    timesRan = action.runs,
+                    ceDropCount = action.ceDrops,
+                )
 
-        is ScriptNotify.BetweenRuns -> {
-            val msg = makeRefillAndRunsMessage(
-                timesRefilled = action.refills,
-                timesRan = action.runs,
-                ceDropCount = action.ceDrops,
-            )
+                toast(msg)
+            }
 
-            toast(msg)
-        }
+            ScriptNotify.ResetAPRecoveryWebhook -> {
+                hasSentAPRecoveryWebhook = false
+            }
 
-        is ScriptNotify.BondLevelUp -> {
-            notify(
-                context.getString(R.string.bond_level_up),
-            )
+            is ScriptNotify.BondLevelUp -> {
+                notify(
+                    context.getString(R.string.bond_level_up),
+                )
+            }
         }
     }
 

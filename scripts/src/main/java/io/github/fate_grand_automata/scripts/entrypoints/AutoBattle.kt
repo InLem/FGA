@@ -74,6 +74,7 @@ class AutoBattle @Inject constructor(
         data object Paused : ExitReason()
         data object StopAfterThisRun : ExitReason()
         data object OutOfCommandSpells : ExitReason()
+        class SpecifiedActionUnavailable(val description: String) : ExitReason(Exception(description))
     }
 
     internal class BattleExitException(val reason: ExitReason) : Exception(reason.cause)
@@ -170,6 +171,7 @@ class AutoBattle @Inject constructor(
             { battle.isIdle() } to {
                 storySkipPossible = false
                 isInBattle = true
+                messages.notify(ScriptNotify.ResetAPRecoveryWebhook)
                 battle.performBattle()
             },
             { isInMenu() } to { menu() },
@@ -501,6 +503,6 @@ class AutoBattle @Inject constructor(
             confirmPodUsage -> locations.ordealCallConfirmPodUseRegion.center.click()
         }
 
-        refill.refill()
+        refill.refill(afterCompletedRun = state.runs > 0)
     }
 }

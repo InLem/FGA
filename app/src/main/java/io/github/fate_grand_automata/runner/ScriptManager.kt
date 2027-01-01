@@ -69,6 +69,7 @@ class ScriptManager @Inject constructor(
     private val imageLoader: ImageLoader,
     private val preferences: IPreferences,
     private val prefsCore: PrefsCore,
+    private val webhookNotifier: WebhookNotifier,
     private val storageProvider: StorageProvider,
     private val messages: ScriptMessages,
     private val uiStateHolder: ScriptRunnerUIStateHolder,
@@ -163,6 +164,70 @@ class ScriptManager @Inject constructor(
         }
 
     private fun onScriptExit(e: Exception) = scope.launch {
+        if (prefsCore.webhookEnabled.get() && shouldSendWebhook(e)) {
+            launch {
+                val task = prefsCore.scriptMode.get().name
+                val reason = e.message?.takeIf(String::isNotBlank) ?: e::class.simpleName.orEmpty()
+                val message = when (e) {
+                    is AutoBattle.ExitException -> when (val exitReason = e.reason) {
+                        AutoBattle.ExitReason.APRanOut ->
+                            "FGA AP 已耗盡。任務：$task。原因：$reason"
+
+                        AutoBattle.ExitReason.InventoryFull ->
+                            "FGA 道具／庫存已滿。任務：$task。原因：$reason"
+
+                        is AutoBattle.ExitReason.SpecifiedActionUnavailable ->
+                            "FGA 找不到或無法使用指定指令卡／技能，任務已停止。任務：$task。原因：${exitReason.description}"
+
+                        else -> if (e.reason is AutoBattle.ExitReason.Unexpected) {
+                            "FGA 任務發生未預期錯誤。任務：$task。原因：$reason"
+                        } else {
+                            "FGA 任務已正常結束。任務：$task。原因：$reason"
+                        }
+                    }
+
+                    is AutoFriendGacha.ExitException ->
+                        if (e.reason is AutoFriendGacha.ExitReason.InventoryFull) {
+                            "FGA 道具／庫存已滿。任務：$task。原因：$reason"
+                        } else {
+                            "FGA 任務已正常結束。任務：$task。原因：$reason"
+                        }
+
+                    is AutoLottery.ExitException ->
+                        if (e.reason == AutoLottery.ExitReason.PresentBoxFull) {
+                            "FGA 道具／庫存已滿。任務：$task。原因：$reason"
+                        } else {
+                            "FGA 任務已正常結束。任務：$task。原因：$reason"
+                        }
+
+                    is KnownException -> when (e.reason) {
+                        KnownException.Reason.NoScreenshotReceived,
+                        KnownException.Reason.ScreenCaptureStopped,
+                        KnownException.Reason.NoVirtualDisplay,
+                        -> "FGA 遊戲畫面辨識／擷取失敗。任務：$task。原因：$reason"
+
+                        else -> "FGA 發生未預期程式錯誤。任務：$task。原因：$reason"
+                    }
+
+                    is AutoServantLevel.ExitException ->
+                        if (e.reason is AutoServantLevel.ExitReason.Unexpected) {
+                            "FGA 發生未預期程式錯誤。任務：$task。原因：$reason"
+                        } else {
+                            "FGA 任務已正常結束。任務：$task。原因：$reason"
+                        }
+
+                    is SupportImageMaker.ExitException,
+                    is AutoGiftBox.ExitException,
+                    is AutoSkillUpgrade.ExitException,
+                    is AutoCEBomb.ExitException,
+                    -> "FGA 任務已正常結束。任務：$task。原因：$reason"
+
+                    else -> "FGA 發生未預期程式錯誤。任務：$task。原因：$reason"
+                }
+                webhookNotifier.send(message)
+            }
+        }
+
         uiStateHolder.uiState = ScriptRunnerUIState.Idle
         uiStateHolder.isPlayButtonEnabled = false
         imageLoader.clearSupportCache()
@@ -333,6 +398,14 @@ class ScriptManager @Inject constructor(
         uiStateHolder.isPlayButtonEnabled = true
     }
 
+    private fun shouldSendWebhook(e: Exception): Boolean = when (e) {
+        is ScriptAbortException -> false
+        is AutoBattle.ExitException -> e.reason !is AutoBattle.ExitReason.Abort
+        is AutoServantLevel.ExitException -> e.reason !is AutoServantLevel.ExitReason.Abort
+        is AutoSkillUpgrade.ExitException -> e.reason !is AutoSkillUpgrade.ExitReason.Abort
+        else -> true
+    }
+
     private fun getEntryPoint(entryPoint: ScriptEntryPoint): EntryPoint = when (preferences.scriptMode) {
         ScriptModeEnum.Battle -> entryPoint.battle()
         ScriptModeEnum.FP -> entryPoint.fp()
@@ -452,11 +525,18 @@ class ScriptManager @Inject constructor(
             }
 
             // Shown after releasing the reservation, so Play works again while it's open
-            failure?.let { messageBox.show(it.title, it.message) }
+            failure?.let {
+                if (prefsCore.webhookEnabled.get()) {
+                    val notification = it.webhookMessage
+                        ?: "FGA 任務無法啟動。任務：${prefsCore.scriptMode.get().name}。原因：${it.message}"
+                    webhookNotifier.send(notification)
+                }
+                messageBox.show(it.title, it.message)
+            }
         }
     }
 
-    private class StartFailure(val title: String, val message: String)
+    private class StartFailure(val title: String, val message: String, val webhookMessage: String? = null)
 
     /**
      * Prepares a run, lets the user pick the script and starts it.
@@ -511,7 +591,11 @@ class ScriptManager @Inject constructor(
 
             uiStateHolder.isPlayButtonEnabled = true
 
-            return StartFailure(context.getString(R.string.unexpected_error), msg)
+            return StartFailure(
+                context.getString(R.string.unexpected_error),
+                msg,
+                "FGA 遊戲畫面辨識失敗。任務：${prefsCore.scriptMode.get().name}。原因：$msg",
+            )
         }
 
         val skillUpgradeState = hiltEntryPoint.skillUpgradeState()
@@ -583,6 +667,7 @@ class ScriptManager @Inject constructor(
             uiStateHolder.isRecording = true
         }
 
+        messages.resetAPRecoveryWebhookState()
         entryPoint.run()
     }
 

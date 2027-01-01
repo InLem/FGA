@@ -2,6 +2,7 @@ package io.github.fate_grand_automata.scripts.modules
 
 import io.github.fate_grand_automata.scripts.IFgoAutomataApi
 import io.github.fate_grand_automata.scripts.Images
+import io.github.fate_grand_automata.scripts.ScriptNotify
 import io.github.fate_grand_automata.scripts.entrypoints.AutoBattle
 import io.github.fate_grand_automata.scripts.enums.SpamEnum
 import io.github.fate_grand_automata.scripts.models.AutoSkillAction
@@ -63,11 +64,43 @@ class Caster @Inject constructor(
     private fun castSkill(skill: Skill, target: ServantTarget?) = castSkill(skill, listOfNotNull(target))
 
     private fun castSkill(skill: Skill, targets: List<ServantTarget>) {
+        if (skill is Skill.Servant) {
+            val available = useSameSnapIn { servantTracker.isSkillButtonAvailable(skill) }
+            if (!available) {
+                val description = "指定技能 $skill 的按鈕不存在或不可用（可能仍在冷卻中、從者已不在場，或遊戲條件不允許使用）。"
+                messages.notify(
+                    ScriptNotify.ActionUnavailable(
+                        action = "從者技能 $skill",
+                        reason = description,
+                    ),
+                )
+                throw AutoBattle.BattleExitException(
+                    AutoBattle.ExitReason.SpecifiedActionUnavailable(description),
+                )
+            }
+        }
+
         when (skill) {
             is Skill.Master -> locations.battle.master.locate(skill)
             is Skill.Servant -> locations.battle.locate(skill)
             is Skill.CommandSpell -> locations.battle.master.locate(skill)
         }.click()
+
+        if (skill !is Skill.CommandSpell &&
+            locations.battle.extraInfoWindowCloseRegion.exists(images[Images.Close], timeout = 0.5.seconds)
+        ) {
+            locations.battle.extraInfoWindowCloseClick.click()
+            val description = "指定技能 $skill 無法使用：遊戲顯示了技能不可用提示，可能仍在冷卻中或不符合使用條件。"
+            messages.notify(
+                ScriptNotify.ActionUnavailable(
+                    action = "技能 $skill",
+                    reason = description,
+                ),
+            )
+            throw AutoBattle.BattleExitException(
+                AutoBattle.ExitReason.SpecifiedActionUnavailable(description),
+            )
+        }
 
         if (skill is Skill.CommandSpell) {
             // has an extra confirmation window
@@ -77,7 +110,16 @@ class Caster @Inject constructor(
             if (isCommandSpellExist) {
                 locations.battle.skillOkClick.click()
             } else {
-                throw AutoBattle.BattleExitException(AutoBattle.ExitReason.OutOfCommandSpells)
+                val description = "指定御主指令咒術 $skill 不可使用：目前沒有可用的令咒，或指令咒術按鈕未能辨識。"
+                messages.notify(
+                    ScriptNotify.ActionUnavailable(
+                        action = "御主指令咒術 $skill",
+                        reason = description,
+                    ),
+                )
+                throw AutoBattle.BattleExitException(
+                    AutoBattle.ExitReason.SpecifiedActionUnavailable(description),
+                )
             }
 
             0.5.seconds.wait()

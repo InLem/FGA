@@ -45,9 +45,10 @@ android {
             keyPassword = "123abc"
         }
         create("release") {
-            storeFile = file("fgautomata.keystore")
+            storeFile = rootProject.file("app/datatracker-release.p12")
+            storeType = "PKCS12"
             storePassword = System.getenv("KEYSTORE_PASS")
-            keyAlias = "fgautomata"
+            keyAlias = "datatracker"
             keyPassword = System.getenv("KEYSTORE_PASS")
         }
     }
@@ -68,7 +69,7 @@ android {
         create("ci") {
             initWith(getByName("release"))
             applicationIdSuffix = ".debug"
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("release")
 
             ndk {
                 //noinspection ChromeOsAbiSupport

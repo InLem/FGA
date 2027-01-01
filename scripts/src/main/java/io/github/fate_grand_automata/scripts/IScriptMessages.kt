@@ -9,15 +9,17 @@ import kotlin.time.Duration
 sealed class ScriptNotify {
     data object CEGet : ScriptNotify()
     data object CEDropped : ScriptNotify()
-    class WaitForAPRegen(val minutes: Int = 1) : ScriptNotify()
+    class WaitForAPRegen(val minutes: Int = 1, val afterCompletedRun: Boolean = false) : ScriptNotify()
     class FailedToDetermineCards(
         val cards: List<CommandCard.Face>,
         val unknownCardTypes: Boolean,
         val unknownServants: Boolean,
     ) : ScriptNotify()
+    class ActionUnavailable(val action: String, val reason: String) : ScriptNotify()
     class SupportListUpdatingIn(val time: Duration) : ScriptNotify()
     class BetweenRuns(val refills: Int, val runs: Int, val ceDrops: Int) : ScriptNotify()
     data object BondLevelUp : ScriptNotify()
+    data object ResetAPRecoveryWebhook : ScriptNotify()
 }
 
 sealed class ScriptLog {

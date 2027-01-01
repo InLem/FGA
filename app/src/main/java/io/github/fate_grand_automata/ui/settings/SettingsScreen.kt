@@ -46,6 +46,7 @@ fun SettingsScreen(vm: SettingsViewModel = viewModel(), navigateToFineTune: () -
                         SettingsTab.Battle -> battleGroup(vm.prefsCore)
                         SettingsTab.Storage -> storageGroup(vm, onPickDirectory = { pickDirectory.launch(Uri.EMPTY) })
                         SettingsTab.Advanced -> advancedGroup(vm, goToFineTune = navigateToFineTune)
+                        SettingsTab.Webhook -> webhookGroup(vm)
                     }
                 }
                 .entries
@@ -105,6 +106,7 @@ private enum class SettingsTab {
     Battle,
     Storage,
     Advanced,
+    Webhook,
     ;
 
     val stringRes
@@ -112,5 +114,6 @@ private enum class SettingsTab {
             Battle -> R.string.p_script_mode_battle
             Storage -> R.string.p_storage
             Advanced -> R.string.p_advanced
+            Webhook -> R.string.p_webhook
         }
 }

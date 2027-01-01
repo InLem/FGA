@@ -1,0 +1,108 @@
+name: Publish CI Preview
+
+on:
+  push:
+    branches:
+      - feature/webhook-notifications
+    paths-ignore:
+      - '*.md'
+      - 'docs/**'
+      - 'wiki/**'
+  workflow_dispatch:
+
+concurrency:
+  group: fga-ci-preview
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+env:
+  JAVA_VERSION: 21
+  JAVA_DISTRO: temurin
+  VERSION_CODE: '${{ github.run_number }}'
+  GRADLE_OPTS: '-Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC"'
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/feature/webhook-notifications'
+    runs-on: ubuntu-latest
+    env:
+      KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Set up JDK ${{ env.JAVA_VERSION }}
+        uses: actions/setup-java@v6.3.0
+        with:
+          java-version: ${{ env.JAVA_VERSION }}
+          distribution: ${{ env.JAVA_DISTRO }}
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6.5.0
+
+      - name: Set CI version
+        shell: bash
+        run: |
+          echo "FGA_VERSION_CODE=$VERSION_CODE" >> "$GITHUB_ENV"
+          echo "FGA_VERSION_NAME=CI-$VERSION_CODE" >> "$GITHUB_ENV"
+
+      - name: Restore release signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          test -n "$KEYSTORE_BASE64"
+          echo "$KEYSTORE_BASE64" | base64 --decode > app/datatracker-release.p12
+          test -s app/datatracker-release.p12
+          keytool -list -storetype PKCS12 -keystore app/datatracker-release.p12 -storepass "$KEYSTORE_PASS" -alias datatracker >/dev/null
+
+      - name: Run unit tests
+        run: ./gradlew test
+
+      - name: Build CI APK
+        run: ./gradlew assembleCi --parallel
+
+      - name: Check formatting
+        run: ./gradlew spotlessCheck
+
+      - name: Remove release signing key
+        if: always()
+        run: rm -f app/datatracker-release.p12
+
+      - name: Rename APK
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/ci/app-ci.apk dist/FGA-CI.apk
+
+      - name: Publish this CI build (new release for notifications)
+        uses: softprops/action-gh-release@v3.0.6
+        with:
+          tag_name: ci-${{ github.run_number }}
+          target_commitish: feature/webhook-notifications
+          name: FGA CI #${{ github.run_number }}
+          body: |
+            This is an automatically published CI preview build from the `feature/webhook-notifications` branch.
+
+            - Pre-release; not an official stable release.
+            - Created after a successful build, tests, and formatting check.
+            - The existing CI application ID is retained; the APK is signed with the configured PKCS#12 release key.
+          prerelease: true
+          make_latest: false
+          files: dist/FGA-CI.apk
+
+      - name: Update latest CI preview alias
+        uses: softprops/action-gh-release@v3.0.6
+        with:
+          tag_name: ci-latest
+          target_commitish: feature/webhook-notifications
+          name: FGA CI (Latest)
+          body: |
+            This is the latest automatically updated CI preview build from the `feature/webhook-notifications` branch.
+
+            - Pre-release; not an official stable release.
+            - Updated after a successful build, tests, and formatting check.
+            - The existing CI application ID is retained; the APK is signed with the configured PKCS#12 release key.
+          prerelease: true
+          make_latest: false
+          overwrite_files: true
+          files: dist/FGA-CI.apk
