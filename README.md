@@ -1,3 +1,8 @@
+這修改要是強化：
+1.支援發送macrodroid webhook。macrodroid網址格式......
+2.其他有修改的m，你幫我補
+（幫我加橫條）
+
 # Fate/Grand Automata
 
 [![CI](https://github.com/Fate-Grand-Automata/FGA/actions/workflows/ci.yml/badge.svg)](https://github.com/Fate-Grand-Automata/FGA/actions/workflows/ci.yml)
